@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eFootball どっちが高い？</title>
+<meta name="claude:search" content="eFootballの選手2人を比べて、指定された能力値が高いか低いかを予想するクイズゲーム。スピードや決定力など13種類の能力で出題され、10問チャレンジ、サドンデス、60秒タイムアタック、2人対戦のモードがある。コンボ、ボーナス問題、ヒントやスキップもあるサッカー選手のハイ＆ロー形式ブラウザゲーム。">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  :root{color-scheme:dark}
+  body{font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:radial-gradient(circle at 50% 0%,#1d5e3a,#0b2416 70%);color:#fff;min-height:100vh;display:flex;justify-content:center;padding:14px;overflow-x:clip}
+  .wrap{width:100%;max-width:640px;position:relative}
+  h1{text-align:center;font-size:clamp(24px,7vw,34px);letter-spacing:2px;margin:6px 0 4px;text-shadow:0 2px 8px #000}
+  .sub{text-align:center;opacity:.8;font-size:13px;margin-bottom:16px}
+  .panel{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:18px;margin-bottom:14px}
+  .panel h2{font-size:16px;margin-bottom:10px}
+  .rules li{margin:4px 0 4px 18px;font-size:14px;line-height:1.5}
+  .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .opt{padding:12px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:14px;font-weight:bold;cursor:pointer;line-height:1.4;font-family:inherit}
+  .opt small{display:block;font-weight:normal;opacity:.75;font-size:11px}
+  .opt.on{border-color:#ffd54a;background:rgba(255,213,74,.18)}
+  .opt:focus-visible,.card:focus-visible,.big:focus-visible,.life:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .names{display:flex;gap:8px;margin-bottom:12px}
+  .names input{flex:1;padding:10px;border-radius:10px;border:none;font-size:16px}
+  .big{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(#ffe066,#f5b301);color:#3a2a00;font-size:18px;font-weight:bold;cursor:pointer;box-shadow:0 4px 0 #a87700;font-family:inherit}
+  .big:active{transform:translateY(2px);box-shadow:0 2px 0 #a87700}
+  .best{text-align:center;font-size:13px;opacity:.85;margin-top:10px;line-height:1.6}
+  .hud{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.4);border-radius:14px;padding:10px 14px;margin-bottom:10px;gap:8px}
+  .sc{text-align:center;min-width:70px}
+  .sc.act{color:#ffd54a}
+  .sc .n{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+  .sc .v{font-size:24px;font-weight:bold}
+  .mid{text-align:center;font-size:13px}
+  .mid b{font-size:16px}
+  .tbar{height:10px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden;margin-bottom:10px}
+  .tbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5252,#ffd54a,#7CFF8A);transition:width .1s linear}
+  .q{text-align:center;margin:4px 0 10px}
+  .q .who{font-size:13px;opacity:.85;min-height:18px}
+  .tags{min-height:24px}
+  .tag{display:inline-block;font-size:12px;font-weight:900;padding:2px 10px;border-radius:999px;margin:0 3px}
+  .tag.bonus{background:linear-gradient(90deg,#ffd54a,#ff9f1c);color:#3a2a00;animation:pulse 1s infinite}
+  .tag.rev{background:#ff5252;color:#fff}
+  .tag.combo{background:#ff7043;color:#fff}
+  @keyframes pulse{50%{transform:scale(1.08)}}
+  .q .stat{display:inline-block;background:#ffd54a;color:#3a2a00;font-weight:900;font-size:clamp(20px,6vw,28px);padding:4px 16px;border-radius:12px;margin:4px 0}
+  .q .txt{font-size:16px;font-weight:bold}
+  .q .txt b.low{color:#ff8a80;font-size:19px}
+  .q .txt b.high{color:#7CFF8A;font-size:19px}
+  .board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+  .vs{font-weight:900;font-size:22px;color:#ffd54a;text-shadow:0 2px 6px #000}
+  .card{width:100%;border-radius:16px;padding:14px 8px;text-align:center;border:3px solid transparent;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);transition:transform .12s;color:#fff;font-family:inherit;animation:pop .3s ease}
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .card:not(:disabled):hover{transform:translateY(-3px);border-color:#ffd54a}
+  .card:disabled{cursor:default}
+  .bonusq .card{box-shadow:0 0 0 2px #ffd54a,0 6px 18px rgba(0,0,0,.5)}
+  .fw{background:linear-gradient(160deg,#ff8a65,#c62828 60%,#6d1010)}
+  .mf{background:linear-gradient(160deg,#9ccc65,#2e7d32 60%,#123d16)}
+  .df{background:linear-gradient(160deg,#64b5f6,#1565c0 60%,#0b2f63)}
+  .pos{display:inline-block;background:rgba(0,0,0,.35);border-radius:8px;padding:2px 10px;font-weight:bold;font-size:13px}
+  .posn{font-size:11px;opacity:.85;margin-top:3px}
+  .name{font-size:clamp(14px,4.4vw,21px);font-weight:900;margin:8px 0 4px;text-shadow:0 2px 4px rgba(0,0,0,.4);min-height:2.4em;display:flex;align-items:center;justify-content:center;line-height:1.2}
+  .nat{font-size:12px;opacity:.85}
+  .val{font-size:42px;font-weight:900;margin-top:8px;min-height:52px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .val.hide{opacity:.35}
+  .val.hint{color:#ffe066}
+  .card.right{border-color:#ffd54a;box-shadow:0 0 0 3px #ffd54a,0 0 24px #ffd54a}
+  .card.wrong{filter:grayscale(.7) brightness(.75)}
+  .card.picked::after{content:"あなたの予想";display:block;font-size:11px;margin-top:4px;opacity:.9}
+  .lifes{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .life{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.3);color:#fff;font-weight:bold;font-size:14px;cursor:pointer;font-family:inherit}
+  .life:disabled{opacity:.35;cursor:default}
+  .result{text-align:center;font-size:20px;font-weight:900;margin:12px 0 6px;min-height:28px}
+  .result .sub2{font-size:13px;opacity:.85;margin-top:4px;font-weight:bold}
+  .ok{color:#7CFF8A}.ng{color:#ff8a80}
+  .next{margin-top:8px}
+  .hidden{display:none}
+  .end{text-align:center}
+  .end .trophy{font-size:64px}
+  .end h2{font-size:24px;margin:6px 0}
+  .end p{margin-bottom:12px;opacity:.9}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+  .stats div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px}
+  .stats b{display:block;font-size:22px}
+  .stats span{font-size:11px;opacity:.8}
+  .note{font-size:11px;opacity:.6;text-align:center;margin-top:12px;line-height:1.6}
+  .conf{position:fixed;top:-20px;font-size:20px;pointer-events:none;animation:fall 1.2s ease-in forwards;z-index:9}
+  @keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+{
+// ===== 選手データ：eFootball 通常カード（スタンダード）レベル1の能力値 =====
+// 出典：pesdb.net（2026年10月時点の掲載値）。ライブアップデートで変わることがあります。
+// 名前|ポジション|国|総合値,スピード,瞬発力,ドリブル,ボールコントロール,決定力,グラウンダーパス,キック力,フィジカルコンタクト,ジャンプ,ディフェンスセンス,スタミナ,身長
+const RAW = `
+ハーランド|CF|ノルウェー|89,83,76,70,71,86,63,84,85,68,46,75,195
+エムバペ|CF|フランス|89,90,89,85,80,85,72,74,66,65,44,73,178
+ヴィニシウス|LWF|ブラジル|88,87,89,86,82,80,72,74,62,59,42,76,176
+ロドリ|DMF|スペイン|88,65,59,73,81,69,83,84,81,68,82,79,190
+デンベレ|CF|フランス|88,82,85,86,84,81,75,79,61,62,46,71,178
+ライス|CMF|イングランド|88,74,68,75,79,67,79,83,78,72,74,87,188
+ケイン|CF|イングランド|88,64,60,70,79,89,78,84,77,73,44,74,188
+ヴィティーニャ|CMF|ポルトガル|88,68,75,82,85,74,85,78,57,60,72,83,172
+サラー|RWF|エジプト|87,83,81,82,79,84,72,72,66,58,42,79,175
+ラミン・ヤマル|RWF|スペイン|87,85,86,87,80,75,75,72,60,58,44,73,180
+ペドリ|CMF|スペイン|87,72,77,82,87,67,85,70,62,60,66,85,174
+ベリンガム|AMF|イングランド|87,78,71,77,82,78,79,77,75,70,65,81,186
+オリーズ|RWF|フランス|87,81,82,86,82,78,77,78,60,54,52,70,184
+クヴァラツヘリア|LWF|ジョージア|87,78,85,83,81,74,77,80,64,61,52,74,183
+サリバ|CB|フランス|87,81,72,64,72,55,74,65,82,69,82,80,192
+バルベルデ|CMF|ウルグアイ|87,78,84,77,80,76,81,82,72,58,66,83,182
+ラフィーニャ|LWF|ブラジル|87,81,84,81,79,78,74,79,62,65,50,77,176
+キミッヒ|DMF|ドイツ|87,69,74,73,79,66,82,75,71,77,76,83,177
+ブルーノ・フェルナンデス|AMF|ポルトガル|87,67,72,76,81,75,83,82,61,57,52,86,181
+ファン・ダイク|CB|オランダ|87,75,62,63,68,48,69,74,87,81,81,74,195
+メッシ|SS|アルゼンチン|87,67,76,86,85,79,81,72,56,51,42,68,170
+ハキミ|RB|モロッコ|86,88,83,82,71,71,75,73,67,67,70,87,181
+チュアメニ|DMF|フランス|86,72,65,73,76,60,77,78,80,77,77,82,187
+イサク|CF|スウェーデン|86,80,76,78,78,79,63,82,72,80,45,77,192
+ルベン・ディアス|CB|ポルトガル|86,66,62,56,63,48,66,70,84,80,84,78,187
+リュディガー|CB|ドイツ|86,76,67,60,65,48,66,73,85,82,78,72,190
+マルキーニョス|CB|ブラジル|86,70,70,66,73,58,75,67,78,86,78,77,183
+クバルシ|CB|スペイン|85,76,74,70,77,50,79,75,76,80,78,78,184
+ドゥエ|RWF|フランス|85,78,82,84,82,75,75,78,65,61,52,72,181
+パーマー|AMF|イングランド|85,73,75,82,80,78,79,80,61,62,54,78,185
+ムシアラ|AMF|ドイツ|85,76,80,85,83,75,81,74,53,63,56,70,186
+サカ|RWF|イングランド|86,78,81,82,80,77,74,73,65,56,55,80,178
+三笘薫|LWF|日本|83,77,84,84,80,75,72,70,58,57,52,75,178
+久保建英|RWF|日本|81,76,79,80,79,71,73,73,53,60,50,72,173
+遠藤航|DMF|日本|78,62,67,67,69,60,73,72,64,73,74,82,178
+ヴィルツ|AMF|ドイツ|85,76,82,83,82,77,81,70,56,60,52,73,176
+ソボスライ|AMF|ハンガリー|85,76,70,76,79,75,80,86,63,66,61,84,186
+エンソ・フェルナンデス|CMF|アルゼンチン|85,69,74,75,78,68,81,78,67,69,66,83,178
+カイセド|DMF|エクアドル|86,71,76,73,78,68,80,82,77,73,75,87,178
+ガブリエウ|CB|ブラジル|87,71,65,59,68,50,72,65,85,74,82,77,190
+ティンバー|RB|オランダ|85,77,80,74,76,54,75,68,75,82,78,82,179
+ジョアン・ネヴェス|CMF|ポルトガル|86,70,76,79,82,66,84,73,63,81,65,85,174
+ヌーノ・メンデス|LB|ポルトガル|86,87,86,79,74,63,71,75,73,71,70,83,180
+パチョ|CB|エクアドル|86,76,70,59,65,53,69,67,81,80,80,72,188
+ジョアン・ペドロ|CF|ブラジル|83,78,76,77,75,78,70,79,66,75,52,76,182
+バレッラ|CMF|イタリア|84,75,78,74,81,63,78,80,68,71,66,83,175
+バストーニ|CB|イタリア|84,71,66,65,73,56,73,73,79,77,80,75,190
+テュラム|CF|フランス|84,83,78,72,72,77,64,74,84,72,52,74,192
+ラウタロ|CF|アルゼンチン|85,75,77,73,76,80,71,78,72,71,57,79,174
+プリシッチ|SS|アメリカ|83,80,83,79,76,77,74,75,63,65,53,74,178
+フリアン・アルバレス|CF|アルゼンチン|85,75,81,76,78,80,72,80,65,67,52,78,170
+フォーデン|AMF|イングランド|84,74,79,82,85,73,75,82,57,55,57,78,171
+ウーデゴール|AMF|ノルウェー|85,66,69,81,85,70,84,78,58,55,61,79,178
+冨安健洋|RB|日本|80,73,70,70,76,57,72,67,74,77,74,76,188
+堂安律|RWF|日本|82,78,83,79,76,72,71,77,54,56,51,78,172
+鎌田大地|CMF|日本|80,67,72,73,78,66,79,69,64,60,62,77,184
+上田綺世|CF|日本|81,71,72,67,72,77,66,74,70,82,50,76,182
+アレクサンダー＝アーノルド|RB|イングランド|85,78,72,73,79,57,82,79,65,70,71,87,180
+アルダ・ギュレル|AMF|トルコ|83,72,80,83,82,70,80,70,51,52,53,70,176
+フレンキー・デ・ヨング|CMF|オランダ|85,76,72,80,85,65,84,66,62,63,67,82,181
+クンデ|RB|フランス|84,78,75,72,73,50,78,64,77,83,76,82,181
+バルコラ|LWF|フランス|84,87,84,84,80,71,70,67,56,68,51,70,182
+フラーフェンベルフ|DMF|オランダ|84,68,72,79,80,58,78,74,75,70,74,87,190
+マック・アリスター|CMF|アルゼンチン|84,65,71,77,79,71,82,79,61,66,68,82,176
+クリスティアン・ロメロ|CB|アルゼンチン|83,71,65,59,64,54,66,69,79,80,80,76,185
+スビメンディ|DMF|スペイン|84,66,68,75,83,67,82,73,65,75,78,82,181
+ニコ・ウィリアムズ|LWF|スペイン|84,86,85,84,77,72,70,71,57,57,48,77,181
+チャルハノール|CMF|トルコ|84,70,73,72,81,69,80,83,69,65,64,78,178
+ディマルコ|LMF|イタリア|85,77,81,71,75,68,77,85,69,67,63,77,175
+ロドリゴ|RWF|ブラジル|84,81,85,83,78,76,70,73,57,63,45,75,174
+ギョケレシュ|CF|スウェーデン|84,85,71,70,72,80,62,78,86,65,50,82,189
+ハヴァーツ|CF|ドイツ|84,77,71,78,80,77,78,71,65,78,55,77,193
+ドク|LWF|ベルギー|84,85,89,85,76,69,73,74,65,66,50,71,173
+南野拓実|AMF|日本|80,75,81,78,76,72,74,70,60,69,51,74,172
+伊東純也|RWF|日本|79,79,83,77,70,70,68,68,58,65,52,77,176
+守田英正|DMF|日本|80,67,64,72,75,65,77,69,68,66,77,81,177
+オシムヘン|CF|ナイジェリア|85,83,79,73,69,80,61,74,77,83,51,74,186
+セメンヨ|RWF|ガーナ|85,83,78,78,77,77,70,80,76,78,58,77,185
+ブルーノ・ギマランイス|CMF|ブラジル|85,64,72,72,77,65,82,76,70,57,73,84,182
+ククレジャ|LB|スペイン|85,76,82,76,77,61,76,71,65,77,72,86,174
+ミリトン|CB|ブラジル|85,81,76,63,66,50,67,64,73,81,77,75,186
+ター|CB|ドイツ|85,69,60,58,64,49,70,70,87,82,78,74,195
+ファビアン・ルイス|CMF|スペイン|85,60,64,77,82,74,81,80,66,64,66,81,189
+ベルナルド・シウバ|AMF|ポルトガル|85,65,75,84,83,70,80,75,60,57,64,84,173
+マルムーシュ|CF|エジプト|84,85,81,77,72,78,72,80,62,65,53,76,183
+エンベウモ|CF|カメルーン|84,83,85,78,75,77,70,78,65,64,53,80,171
+キム・ミンジェ|CB|韓国|84,76,67,57,61,50,64,61,83,78,76,73,190
+フェルミン・ロペス|AMF|スペイン|83,73,78,80,78,74,76,78,56,58,55,78,176
+エリオット・アンダーソン|DMF|イングランド|84,69,75,74,78,66,80,77,72,75,72,83,179
+エキティケ|CF|フランス|84,83,71,78,77,80,64,78,70,75,47,73,190
+グヴァルディオル|CB|クロアチア|84,75,72,70,76,60,77,65,78,85,72,81,185
+グエイ|CB|イングランド|84,75,72,62,66,51,74,62,77,76,80,79,182
+タプソバ|CB|ブルキナファソ|84,74,70,62,65,57,74,75,82,77,76,71,192
+グリーンウッド|RWF|イングランド|84,81,79,79,76,78,71,83,67,63,44,75,181
+リース・ジェームズ|RB|イングランド|84,78,75,74,74,64,76,81,80,62,69,75,182
+ガクポ|LWF|オランダ|84,78,80,77,78,76,69,78,72,67,53,76,193
+マテウス・クーニャ|SS|ブラジル|84,78,76,76,79,76,73,81,68,77,52,78,183
+トナーリ|DMF|イタリア|84,73,70,71,75,63,80,80,72,64,74,83,181
+フェラン・トーレス|LWF|スペイン|84,80,83,78,76,77,70,74,62,63,43,75,182
+ウパメカノ|CB|フランス|84,77,71,58,66,51,68,66,85,83,73,72,186
+ブレーメル|CB|ブラジル|84,75,69,63,65,56,71,65,82,78,78,74,188
+オヤルサバル|CF|スペイン|84,70,73,76,80,79,78,77,65,68,55,79,181
+メリーノ|CMF|スペイン|84,67,68,77,80,74,76,80,75,78,67,81,189
+ジョレンテ|RB|スペイン|84,84,78,77,77,70,77,75,65,66,68,85,184
+ギラシー|CF|ギニア|84,71,62,69,74,81,70,79,80,84,51,72,187
+ルックマン|SS|ナイジェリア|83,81,85,81,79,72,69,73,64,58,52,76,174
+中村敬斗|LWF|日本|78,80,82,77,72,70,64,76,56,60,43,77,180
+板倉滉|CB|日本|79,70,65,61,67,54,66,66,73,77,76,75,188
+町野修斗|CF|日本|77,72,77,69,66,74,64,74,63,75,49,74,185
+伊藤洋輝|CB|日本|81,72,63,67,72,57,72,75,77,78,76,76,188
+前田大然|LWF|日本|80,86,88,69,65,72,63,71,62,83,53,87,173
+佐野海舟|DMF|日本|81,77,71,69,74,62,78,72,63,70,70,85,176
+田中碧|CMF|日本|78,73,67,68,75,63,76,70,61,65,70,81,180
+旗手怜央|CMF|日本|79,65,75,71,77,69,77,81,62,67,60,78,172
+ケナン・ユルディズ|SS|トルコ|83,78,81,82,80,70,77,74,65,59,56,75,185
+パブロヴィッチ|DMF|ドイツ|83,67,63,70,77,63,79,71,74,70,75,81,188
+ハイセン|CB|スペイン|83,70,65,67,68,55,72,69,78,70,78,79,195
+ザイール＝エメリ|CMF|フランス|82,74,76,74,77,62,78,72,76,69,69,82,178
+ニコ・パス|AMF|アルゼンチン|83,69,73,75,80,73,78,75,73,65,60,78,186
+スーレ|RWF|アルゼンチン|82,76,81,80,77,69,76,74,63,62,52,74,176
+ジュリアーノ・シメオネ|RMF|アルゼンチン|83,84,87,81,72,73,66,70,68,65,74,84,173
+ウンダフ|CF|ドイツ|83,65,72,69,74,80,73,80,75,73,45,74,179
+アデイェミ|RWF|ドイツ|83,88,87,81,72,74,62,68,56,86,49,75,180
+インカピエ|LB|エクアドル|83,81,75,71,75,53,76,65,73,72,75,78,184
+ゴンサロ・イナシオ|CB|ポルトガル|83,75,73,70,70,49,76,76,78,72,75,76,186
+シャビ・シモンズ|AMF|オランダ|83,70,81,82,80,70,78,77,57,62,52,77,179
+ファン・デ・フェン|CB|オランダ|83,85,79,68,63,52,66,66,76,74,74,72,193
+ゴンサロ・ラモス|CF|ポルトガル|83,75,74,71,75,77,68,75,73,77,50,80,185
+アレックス・バエナ|LMF|スペイン|83,70,77,77,78,75,80,75,55,55,60,76,174
+カラフィオーリ|LB|イタリア|83,74,75,74,79,60,76,70,76,80,74,74,188
+シェルキ|AMF|フランス|83,70,79,87,85,68,81,74,65,54,45,70,177
+アルフォンソ・デイヴィス|LB|カナダ|83,85,87,79,74,65,72,73,70,77,66,75,185
+マヌ・コネ|CMF|フランス|83,74,72,77,78,68,77,78,77,70,66,82,185
+パヴリディス|CF|ギリシャ|83,73,70,73,75,79,72,75,75,70,47,72,186
+ンメチャ|CMF|ドイツ|83,77,69,77,79,71,81,82,73,74,67,75,190
+イ・ガンイン|RWF|韓国|82,69,80,83,81,68,77,74,55,52,52,71,173
+エリック・ガルシア|CB|スペイン|83,72,68,68,71,52,79,71,78,78,76,79,180
+ハンツコ|CB|スロバキア|83,69,66,66,70,57,75,72,78,73,78,75,188
+鈴木唯人|AMF|日本|78,75,79,73,75,71,74,74,60,63,48,76,175
+小川航基|CF|日本|75,73,66,65,67,70,59,72,74,75,44,67,186
+菅原由勢|RB|日本|78,77,73,73,74,61,72,72,61,66,63,80,178
+瀬古歩夢|CB|日本|77,71,62,62,67,53,72,60,70,75,74,77,186
+高井幸大|CB|日本|76,69,62,53,61,48,60,67,79,63,72,72,192
+アンソニー・ゴードン|LWF|イングランド|83,86,83,78,76,70,71,75,59,65,53,82,183
+ラインデルス|CMF|オランダ|83,74,72,72,78,68,82,77,68,63,65,82,185
+ワトキンス|CF|イングランド|83,84,75,74,70,76,67,78,66,82,43,83,180
+マクトミネイ|CMF|スコットランド|83,72,67,72,74,71,76,78,82,74,68,84,191
+エゼ|AMF|イングランド|83,74,79,84,82,71,75,75,64,54,55,77,178
+ダニ・オルモ|AMF|スペイン|83,72,76,79,82,75,80,74,56,60,55,72,182
+ダンフリース|RMF|オランダ|83,84,79,74,72,68,68,74,82,81,64,86,188
+コナテ|CB|フランス|83,74,63,58,64,53,67,65,86,73,76,75,194
+ラッシュフォード|LWF|イングランド|83,85,82,77,71,76,66,88,65,69,42,72,188
+`;
+
+const STATS = [
+  ['ovr','総合値'],['spd','スピード'],['acc','瞬発力'],['drb','ドリブル'],['bc','ボールコントロール'],
+  ['fin','決定力'],['lp','グラウンダーパス'],['kp','キック力'],['phy','フィジカルコンタクト'],
+  ['jmp','ジャンプ'],['def','ディフェンスセンス'],['sta','スタミナ'],['h','身長']
+];
+const PLAYERS = RAW.trim().split('\n').map(l=>{
+  const [name,pos,nat,s]=l.split('|'); const v=s.split(',').map(Number);
+  const p={name,pos,nat}; STATS.forEach(([k],i)=>p[k]=v[i]); return p;
+});
+// 日本語版eFootballのポジション表記
+const JPOS={CF:'CF',SS:'ST',LWF:'LWG',RWF:'RWG',AMF:'OMF',CMF:'CMF',DMF:'DMF',LMF:'LMF',RMF:'RMF',CB:'CB',RB:'RSB',LB:'LSB',GK:'GK'};
+const JPOSNAME={CF:'センターフォワード',SS:'セカンドトップ',LWF:'左ウイング',RWF:'右ウイング',AMF:'トップ下',CMF:'センターハーフ',DMF:'ボランチ',LMF:'左サイドハーフ',RMF:'右サイドハーフ',CB:'センターバック',RB:'右サイドバック',LB:'左サイドバック',GK:'ゴールキーパー'};
+const MODES={
+  ten:{t:'🎯 10問チャレンジ',d:'コンボでスコアを稼げ'},
+  sudden:{t:'🔥 サドンデス',d:'間違えたら終了'},
+  time:{t:'⏱ タイムアタック',d:'60秒で何問当てられる？'},
+  pvp:{t:'👥 2人対戦',d:'交互に10問ずつ'}
+};
+const TIME_LIMIT=60, TIME_PENALTY=5;
+
+function group(pos){
+  if(['FW','CF','LWF','RWF','SS'].includes(pos)) return 'fw';
+  if(['CB','RB','LB','GK'].includes(pos)) return 'df';
+  return 'mf';
+}
+const rnd = n => Math.random()*n|0;
+const esc = t => String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unit = k => k==='h'?'cm':'';
+const label = k => STATS.find(s=>s[0]===k)[1];
+
+function loadBest(){try{return JSON.parse(localStorage.getItem('efb_dotchi_best2')||'{}');}catch(e){return {};}}
+function saveBest(b){try{localStorage.setItem('efb_dotchi_best2',JSON.stringify(b));}catch(e){}}
+
+const S={mode:'ten', pn:['プレイヤー1','プレイヤー2'], names:['あなた',''], phase:'title'};
+const app=document.getElementById('app');
+let timer=null;
+
+function stopTimer(){ if(timer){clearInterval(timer);timer=null;} }
+
+function title(){
+  stopTimer();
+  S.phase='title';
+  const b=loadBest();
+  app.innerHTML=`
+    <h1>⚽ どっちが高い？</h1>
+    <div class="sub">eFootball 選手の能力値を予想しよう（全${PLAYERS.length}人）</div>
+    <div class="panel">
+      <h2>ルール</h2>
+      <ul class="rules">
+        <li>2人の選手と比べる能力が出るので、正しい方をタップ</li>
+        <li>能力値が<b>近い選手どうし</b>で出題（差1〜3が中心）</li>
+        <li>ときどき<b style="color:#ff8a80">「低いのはどっち？」</b>の逆問題が出る</li>
+        <li><b style="color:#ffd54a">ボーナス問題</b>は得点2倍、連続正解でコンボボーナス</li>
+        <li>💡ヒント（片方の数値を見る）×2、⏭スキップ×1が使える</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>モード</h2>
+      <div class="opts">
+        ${Object.entries(MODES).map(([k,m])=>`<button class="opt ${S.mode===k?'on':''}" data-mode="${k}">${m.t}<small>${m.d}</small></button>`).join('')}
+      </div>
+      <div class="names ${S.mode==='pvp'?'':'hidden'}">
+        <input id="n1" placeholder="プレイヤー1" maxlength="10" value="${S.pn[0]==='プレイヤー1'?'':esc(S.pn[0])}">
+        <input id="n2" placeholder="プレイヤー2" maxlength="10" value="${S.pn[1]==='プレイヤー2'?'':esc(S.pn[1])}">
+      </div>
+      <button class="big" id="startBtn">スタート！</button>
+      <div class="best">ベスト記録<br>10問 ${b.ten??'-'}pt ／ サドンデス ${b.sudden??'-'}連続 ／ タイムアタック ${b.time??'-'}問</div>
+    </div>
+    <div class="note">能力値：eFootball 通常カード レベル1（pesdb.net 2026年10月時点の掲載値）<br>ゲーム内のアップデートで変わる場合があります。</div>`;
+  app.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>{
+    if(S.mode==='pvp') readNames();
+    S.mode=el.dataset.mode; title();
+  });
+  document.getElementById('startBtn').onclick=start;
+}
+function readNames(){
+  const a=document.getElementById('n1'), b=document.getElementById('n2');
+  if(!a) return;
+  S.pn=[a.value.trim()||'プレイヤー1', b.value.trim()||'プレイヤー2'];
+}
+
+function start(){
+  if(S.mode==='pvp') readNames();
+  const names = S.mode==='pvp' ? S.pn : ['あなた',''];
+  Object.assign(S,{
+    names, q:0, total: S.mode==='ten'?10 : S.mode==='pvp'?20 : Infinity,
+    score:[0,0], correct:[0,0], answered:[0,0], streak:[0,0], maxStreak:[0,0],
+    turn:0, used:new Set(), hint:[2,2], skip:[1,1], hinted:null, timeLeft:TIME_LIMIT
+  });
+  stopTimer();
+  if(S.mode==='time'){
+    const t0=Date.now(); let pen=0;
+    S.addPenalty = s => { pen+=s; };
+    timer=setInterval(()=>{
+      S.timeLeft = Math.max(0, TIME_LIMIT - (Date.now()-t0)/1000 - pen);
+      const bar=document.getElementById('tb'), tx=document.getElementById('tt');
+      if(bar) bar.style.width=(S.timeLeft/TIME_LIMIT*100)+'%';
+      if(tx) tx.textContent=Math.ceil(S.timeLeft);
+      if(S.timeLeft<=0){ stopTimer(); end(); }
+    },100);
+  }
+  newQuestion();
+}
+
+function newQuestion(){
+  let cur=null;
+  for(let tries=0; tries<60 && !cur; tries++){
+    const k=STATS[rnd(STATS.length)][0];
+    for(const maxDiff of [3,5,8]){
+      const same=[], any=[];
+      for(let i=0;i<PLAYERS.length;i++) for(let j=i+1;j<PLAYERS.length;j++){
+        const d=Math.abs(PLAYERS[i][k]-PLAYERS[j][k]);
+        if(d<1||d>maxDiff||S.used.has(i+'-'+j+'-'+k)) continue;
+        (group(PLAYERS[i].pos)===group(PLAYERS[j].pos)?same:any).push([i,j]);
+      }
+      const pool = same.length && Math.random()<.75 ? same : same.concat(any);
+      if(pool.length){
+        let [i,j]=pool[rnd(pool.length)];
+        if(Math.random()<.5) [i,j]=[j,i];
+        S.used.add(Math.min(i,j)+'-'+Math.max(i,j)+'-'+k);
+        cur={a:PLAYERS[i],b:PLAYERS[j],k, rev:Math.random()<.2, bonus:Math.random()<.15};
+        break;
+      }
+    }
+  }
+  if(!cur){ S.used.clear(); return newQuestion(); }
+  S.cur=cur; S.picked=null; S.hinted=null; S.phase='ask';
+  render();
+}
+
+function winnerIdx(){
+  const {a,b,k,rev}=S.cur;
+  return (rev ? a[k]<b[k] : a[k]>b[k]) ? 0 : 1;
+}
+
+function cardHTML(p,i){
+  const k=S.cur.k, rev=S.phase==='reveal';
+  let cls='card '+group(p.pos);
+  if(rev){
+    cls += winnerIdx()===i ? ' right' : ' wrong';
+    if(S.picked===i) cls+=' picked';
+  }
+  let val;
+  if(rev) val=`<div class="val">${p[k]}<small style="font-size:16px">${unit(k)}</small></div>`;
+  else if(S.hinted===i) val=`<div class="val hint">${p[k]}<small style="font-size:16px">${unit(k)}</small></div>`;
+  else val=`<div class="val hide">?</div>`;
+  return `<button class="${cls}" data-pick="${i}" ${rev?'disabled':''}>
+    <span class="pos">${JPOS[p.pos]||esc(p.pos)}</span>
+    <div class="posn">${JPOSNAME[p.pos]||''}</div>
+    <div class="name">${esc(p.name)}</div>
+    <div class="nat">${esc(p.nat)}</div>
+    ${val}
+  </button>`;
+}
+
+function hudHTML(){
+  const t=S.turn;
+  if(S.mode==='pvp'){
+    const per=S.total/2, done=Math.floor(S.q/2)+1;
+    return `<div class="hud">
+      <div class="sc ${t===0?'act':''}"><div class="n">${esc(S.names[0])}</div><div class="v">${S.score[0]}</div></div>
+      <div class="mid">第<b>${Math.min(done,per)}</b>/${per}問</div>
+      <div class="sc ${t===1?'act':''}"><div class="n">${esc(S.names[1])}</div><div class="v">${S.score[1]}</div></div></div>`;
+  }
+  if(S.mode==='ten') return `<div class="hud"><div class="sc"><div class="n">スコア</div><div class="v">${S.score[0]}</div></div>
+      <div class="mid">第<b>${S.q+1}</b>/10問</div>
+      <div class="sc"><div class="n">コンボ</div><div class="v">${S.streak[0]}</div></div></div>`;
+  if(S.mode==='sudden') return `<div class="hud"><div class="sc"><div class="n">連続正解</div><div class="v">${S.correct[0]}</div></div>
+      <div class="mid">🔥 サドンデス</div>
+      <div class="sc"><div class="n">ベスト</div><div class="v">${loadBest().sudden??0}</div></div></div>`;
+  return `<div class="hud"><div class="sc"><div class="n">正解</div><div class="v">${S.correct[0]}</div></div>
+      <div class="mid">⏱ 残り<b id="tt">${Math.ceil(S.timeLeft)}</b>秒</div>
+      <div class="sc"><div class="n">コンボ</div><div class="v">${S.streak[0]}</div></div></div>
+      <div class="tbar"><i id="tb" style="width:${S.timeLeft/TIME_LIMIT*100}%"></i></div>`;
+}
+
+function render(){
+  const c=S.cur, k=c.k, rev=S.phase==='reveal', t=S.turn;
+  const tags=[];
+  if(c.bonus) tags.push('<span class="tag bonus">★ボーナス ×2</span>');
+  if(c.rev) tags.push('<span class="tag rev">⚠ 逆問題</span>');
+  if(S.streak[t]>=3 && !rev) tags.push(`<span class="tag combo">🔥${S.streak[t]}コンボ中</span>`);
+  let res='';
+  if(rev){
+    const ok=S.picked===winnerIdx();
+    const diff=Math.abs(c.a[k]-c.b[k]);
+    const near = diff===1?'1差の大接戦！': diff<=2?'僅差！':'';
+    if(S.picked===null) res=`<span class="ng">⏭ スキップ</span>`;
+    else if(ok){
+      res=`<span class="ok">⭕ 正解！${S.mode==='ten'||S.mode==='pvp'?` +${S.lastGain}pt`:''}</span>`;
+      if(S.streak[t]>=2) res+=`<div class="sub2" style="color:#ffb74d">🔥 ${S.streak[t]}連続正解！</div>`;
+    } else {
+      res=`<span class="ng">❌ ざんねん…${S.mode==='time'?` −${TIME_PENALTY}秒`:''}</span>`;
+    }
+    res+=`<div class="sub2">差は ${diff}${unit(k)} ${near}</div>`;
+  }
+  const canLife = !rev;
+  const auto = S.mode==='time';
+  app.innerHTML = `${hudHTML()}
+    <div class="q">
+      <div class="who">${S.mode==='pvp'?`👉 ${esc(S.names[t])} の番`:''}</div>
+      <div class="tags">${tags.join('')}</div>
+      <div class="stat">${label(k)}</div>
+      <div class="txt">が<b class="${c.rev?'low':'high'}">${c.rev?'低い':'高い'}</b>のはどっち？</div>
+    </div>
+    <div class="board ${c.bonus?'bonusq':''}" id="board">${cardHTML(c.a,0)}<div class="vs">VS</div>${cardHTML(c.b,1)}</div>
+    ${canLife?`<div class="lifes">
+      <button class="life" id="hintBtn" ${S.hint[t]<=0||S.hinted!==null?'disabled':''}>💡 ヒント ×${S.hint[t]}</button>
+      <button class="life" id="skipBtn" ${S.skip[t]<=0?'disabled':''}>⏭ スキップ ×${S.skip[t]}</button>
+    </div>`:''}
+    <div class="result">${res}</div>
+    ${rev && !auto?`<div class="next"><button class="big" id="nextBtn">${isLast()?'結果を見る 🏆':'次の問題へ ▶'}</button></div>`:''}`;
+  app.querySelectorAll('[data-pick]').forEach(el=>{ if(!el.disabled) el.onclick=()=>pick(+el.dataset.pick); });
+  const hb=document.getElementById('hintBtn'); if(hb) hb.onclick=useHint;
+  const sb=document.getElementById('skipBtn'); if(sb) sb.onclick=useSkip;
+  const nb=document.getElementById('nextBtn'); if(nb) nb.onclick=next;
+}
+
+function isLast(){
+  if(S.phase!=='reveal') return false;
+  if(S.mode==='sudden') return S.picked!==null && !S.lastCorrect;
+  if(S.mode==='time') return S.timeLeft<=0;
+  return S.q>=S.total-1;
+}
+
+function useHint(){
+  const t=S.turn;
+  if(S.hint[t]<=0||S.hinted!==null||S.phase!=='ask') return;
+  S.hint[t]--; S.hinted=rnd(2); render();
+}
+function useSkip(){
+  const t=S.turn;
+  if(S.skip[t]<=0||S.phase!=='ask') return;
+  S.skip[t]--; newQuestion();
+}
+
+function confetti(){
+  const em=['⚽','⭐','🎉','✨'];
+  for(let i=0;i<14;i++){
+    const d=document.createElement('div');
+    d.className='conf'; d.textContent=em[rnd(em.length)];
+    d.style.left=Math.random()*100+'vw'; d.style.animationDelay=(Math.random()*.3)+'s';
+    document.body.appendChild(d); setTimeout(()=>d.remove(),1600);
+  }
+}
+
+function pick(i){
+  if(S.phase!=='ask') return;
+  const t=S.turn, ok = i===winnerIdx();
+  S.picked=i; S.lastCorrect=ok; S.phase='reveal'; S.answered[t]++;
+  if(ok){
+    S.correct[t]++; S.streak[t]++; S.maxStreak[t]=Math.max(S.maxStreak[t],S.streak[t]);
+    const gain = (100 + Math.min(S.streak[t]-1,5)*20) * (S.cur.bonus?2:1);
+    S.lastGain=gain; S.score[t]+=gain;
+  } else {
+    S.streak[t]=0; S.lastGain=0;
+    if(S.mode==='time') S.addPenalty(TIME_PENALTY);
+  }
+  render();
+  if(ok && (S.cur.bonus || S.streak[t]>=3)) confetti();
+  if(!ok){ const b=document.getElementById('board'); if(b) b.classList.add('shake'); }
+  if(S.mode==='time') setTimeout(()=>{ if(S.phase==='reveal' && timer) next(); }, ok?650:1100);
+}
+
+function next(){
+  if(S.phase==='end') return;
+  if(isLast()) return end();
+  S.q++;
+  if(S.mode==='pvp') S.turn = S.q%2;
+  newQuestion();
+}
+
+function end(){
+  stopTimer();
+  S.phase='end';
+  const b=loadBest(); let icon='🏆', h, p='', isNew=false;
+  const acc = i => S.answered[i]?Math.round(S.correct[i]/S.answered[i]*100):0;
+  let stats='';
+  if(S.mode==='ten'){
+    const s=S.score[0];
+    if(b.ten===undefined||s>b.ten){b.ten=s;isNew=true;}
+    h=`${s} pt`;
+    p = `${S.correct[0]} / 10問 正解　` + (S.correct[0]>=9?'eFootball博士！':S.correct[0]>=7?'かなり詳しい！':S.correct[0]>=5?'なかなか！':'もう一回いってみよう');
+    icon = S.correct[0]>=7?'🏆':S.correct[0]>=5?'⚽':'😅';
+  } else if(S.mode==='sudden'){
+    const s=S.correct[0];
+    if(b.sudden===undefined||s>b.sudden){b.sudden=s;isNew=true;}
+    h=`${s} 問連続正解！`; icon = s>=10?'🔥':'⚽';
+  } else if(S.mode==='time'){
+    const s=S.correct[0];
+    if(b.time===undefined||s>b.time){b.time=s;isNew=true;}
+    h=`60秒で ${s} 問正解！`; icon = s>=15?'⚡':'⏱';
+  } else {
+    const [x,y]=S.score;
+    h = x===y?'引き分け！':`${esc(S.names[x>y?0:1])} の勝ち！`;
+    icon = x===y?'🤝':'🏆';
+    p = `${esc(S.names[0])} ${x}pt - ${y}pt ${esc(S.names[1])}`;
+  }
+  if(S.mode!=='pvp'){
+    stats=`<div class="stats">
+      <div><b>${S.correct[0]}/${S.answered[0]}</b><span>正解数</span></div>
+      <div><b>${acc(0)}%</b><span>正解率</span></div>
+      <div><b>${S.maxStreak[0]}</b><span>最大コンボ</span></div></div>`;
+  } else {
+    stats=`<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      ${[0,1].map(i=>`<div><b>${S.correct[i]}/${S.answered[i]}</b><span>${esc(S.names[i])}（最大${S.maxStreak[i]}コンボ）</span></div>`).join('')}</div>`;
+  }
+  saveBest(b);
+  app.innerHTML=`
+    <h1>⚽ どっちが高い？</h1>
+    <div class="panel end">
+      <div class="trophy">${icon}</div>
+      <h2>${h}</h2>
+      ${isNew?'<p style="color:#ffd54a;font-weight:bold">✨ ベスト記録更新！</p>':''}
+      <p>${p}</p>
+      ${stats}
+      <button class="big" id="again">もう一回！</button>
+      <div style="height:10px"></div>
+      <button class="opt" style="width:100%" id="toTitle">タイトルへ戻る</button>
+    </div>`;
+  if(isNew) confetti();
+  document.getElementById('again').onclick=start;
+  document.getElementById('toTitle').onclick=title;
+}
+
+title();
+}
+</script>
+</body>
+</html>
